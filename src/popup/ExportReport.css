@@ -1,0 +1,35 @@
+.export-section {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.export-btn {
+  flex: 1;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.export-btn--download {
+  background: #7c3aed;
+  color: #fff;
+}
+
+.export-btn--download:hover {
+  background: #6d28d9;
+}
+
+.export-btn--copy {
+  background: #27272a;
+  color: #d4d4d8;
+}
+
+.export-btn--copy:hover {
+  background: #3f3f46;
+  color: #fafafa;
+}

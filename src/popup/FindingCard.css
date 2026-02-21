@@ -1,0 +1,68 @@
+.finding-card {
+  background: #18181b;
+  border: 1px solid #27272a;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+}
+
+.finding-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.finding-card-rule {
+  font-weight: 600;
+  color: #fafafa;
+}
+
+.finding-card-severity {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+.finding-card-severity--high {
+  background: rgba(225, 29, 72, 0.2);
+  color: #f87171;
+}
+
+.finding-card-severity--medium {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fbbf24;
+}
+
+.finding-card-severity--low {
+  background: rgba(34, 197, 94, 0.2);
+  color: #4ade80;
+}
+
+.finding-card-psychology {
+  font-size: 12px;
+  color: #a1a1aa;
+  margin: 0 0 6px;
+  line-height: 1.4;
+}
+
+.finding-card-snippet {
+  font-size: 12px;
+  color: #d4d4d8;
+  margin: 0 0 4px;
+  font-style: italic;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.finding-card-reason,
+.finding-card-context {
+  font-size: 11px;
+  color: #71717a;
+  margin: 0;
+}

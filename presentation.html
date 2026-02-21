@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dark Pattern Detector</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: #000;
+      color: #ededed;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    .deck { position: relative; width: 100vw; height: 100vh; }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 72px 100px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+    .slide.active { opacity: 1; pointer-events: all; }
+
+    /* ─── Cursor-style typography ─── */
+    h1 { font-size: 56px; font-weight: 800; letter-spacing: -1.5px; line-height: 1.1; color: #fff; }
+    h2 { font-size: 36px; font-weight: 700; letter-spacing: -0.5px; line-height: 1.2; color: #fff; margin-bottom: 20px; }
+    p { font-size: 20px; line-height: 1.6; color: #888; }
+    .dim { color: #555; }
+    .white { color: #ededed; }
+    .muted { color: #888; }
+    .accent { color: #7c3aed; }
+
+    /* ─── Slide Number (bottom-left, cursor style) ─── */
+    .slide-num {
+      position: absolute;
+      bottom: 36px;
+      left: 100px;
+      font-size: 14px;
+      color: #333;
+      font-weight: 500;
+    }
+
+    /* ─── Progress (top, thin line) ─── */
+    .progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2px;
+      background: #7c3aed;
+      transition: width 0.4s ease;
+      z-index: 100;
+    }
+
+    /* ═══════════════════════════════════
+       SLIDE 1: Title
+    ═══════════════════════════════════ */
+    .s1-subtitle {
+      font-size: 18px;
+      color: #555;
+      margin-top: 20px;
+      line-height: 1.7;
+      max-width: 600px;
+    }
+    .s1-tags {
+      display: flex;
+      gap: 8px;
+      margin-top: 32px;
+      flex-wrap: wrap;
+    }
+    .s1-tag {
+      font-size: 13px;
+      color: #555;
+      border: 1px solid #222;
+      border-radius: 20px;
+      padding: 5px 14px;
+      font-weight: 500;
+    }
+
+    /* ═══════════════════════════════════
+       SLIDE 2: How it Works + Demo
+    ═══════════════════════════════════ */
+    .s2-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: start;
+      margin-top: 8px;
+    }
+    .s2-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .s2-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+    }
+    .s2-step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1.5px solid #333;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: #888;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .s2-step-text {
+      font-size: 17px;
+      color: #aaa;
+      line-height: 1.5;
+    }
+    .s2-step-text strong {
+      color: #ededed;
+      font-weight: 600;
+    }
+
+    /* Score comparison */
+    .s2-demo {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .s2-score-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 20px 24px;
+      border-radius: 12px;
+      border: 1px solid #1a1a1a;
+      background: #0a0a0a;
+    }
+    .s2-score-num {
+      font-size: 36px;
+      font-weight: 900;
+      min-width: 56px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .s2-score-num.red { color: #ef4444; }
+    .s2-score-num.green { color: #22c55e; }
+    .s2-score-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .s2-score-label {
+      font-size: 15px;
+      font-weight: 600;
+      color: #ededed;
+    }
+    .s2-score-sub {
+      font-size: 13px;
+      color: #555;
+    }
+
+    /* Detects list */
+    .s2-detects {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .s2-detect-tag {
+      font-size: 11px;
+      color: #666;
+      background: #111;
+      border: 1px solid #1a1a1a;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-weight: 500;
+    }
+
+    /* ═══════════════════════════════════
+       SLIDE 3: Impact + Close
+    ═══════════════════════════════════ */
+    .s3-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: start;
+      margin-top: 8px;
+    }
+    .s3-points {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .s3-point {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .s3-point-title {
+      font-size: 17px;
+      font-weight: 600;
+      color: #ededed;
+    }
+    .s3-point-desc {
+      font-size: 14px;
+      color: #666;
+      line-height: 1.5;
+    }
+    .s3-right {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .s3-box {
+      border: 1px solid #1a1a1a;
+      border-radius: 12px;
+      padding: 24px;
+      background: #0a0a0a;
+    }
+    .s3-box h3 {
+      font-size: 15px;
+      font-weight: 700;
+      color: #ededed;
+      margin-bottom: 10px;
+      letter-spacing: -0.3px;
+    }
+    .s3-box ul {
+      list-style: none;
+      padding: 0;
+    }
+    .s3-box li {
+      font-size: 14px;
+      color: #777;
+      padding: 3px 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .s3-box li::before {
+      content: '';
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #333;
+      flex-shrink: 0;
+    }
+
+    /* ─── Keyboard hint ─── */
+    .nav-hint {
+      position: fixed;
+      bottom: 36px;
+      right: 100px;
+      font-size: 12px;
+      color: #222;
+      z-index: 100;
+    }
+  </style>
+</head>
+<body>
+  <div class="deck" id="deck">
+
+    <!-- ═══════ SLIDE 1: Title ═══════ -->
+    <div class="slide active">
+      <h1>Dark Pattern Detector</h1>
+      <p class="s1-subtitle">
+        A Chrome extension that scans websites in real time, detects manipulative UX design, and explains the psychology behind each trick.
+      </p>
+      <div class="s1-tags">
+        <span class="s1-tag">Chrome Extension</span>
+        <span class="s1-tag">Manifest V3</span>
+        <span class="s1-tag">React</span>
+        <span class="s1-tag">TypeScript</span>
+        <span class="s1-tag">Rule-Based AI</span>
+      </div>
+      <span class="slide-num">1</span>
+    </div>
+
+    <!-- ═══════ SLIDE 2: How it Works ═══════ -->
+    <div class="slide">
+      <h2>How it Works</h2>
+      <div class="s2-layout">
+        <div>
+          <div class="s2-steps">
+            <div class="s2-step">
+              <div class="s2-step-num">1</div>
+              <div class="s2-step-text">User visits any page and clicks the extension</div>
+            </div>
+            <div class="s2-step">
+              <div class="s2-step-num">2</div>
+              <div class="s2-step-text"><strong>Scans text + DOM</strong> with 20+ detection rules across 10 categories</div>
+            </div>
+            <div class="s2-step">
+              <div class="s2-step-num">3</div>
+              <div class="s2-step-text"><strong>Highlights</strong> suspicious elements in red directly on the page</div>
+            </div>
+            <div class="s2-step">
+              <div class="s2-step-num">4</div>
+              <div class="s2-step-text">Shows <strong>Darkness Score</strong> with psychology explanations per finding</div>
+            </div>
+            <div class="s2-step">
+              <div class="s2-step-num">5</div>
+              <div class="s2-step-text"><strong>Exports audit report</strong> + tracks scan history across sites</div>
+            </div>
+          </div>
+          <div class="s2-detects" style="margin-top: 24px;">
+            <span class="s2-detect-tag">Fake Urgency</span>
+            <span class="s2-detect-tag">Scarcity</span>
+            <span class="s2-detect-tag">Pre-checked Consent</span>
+            <span class="s2-detect-tag">Confirmshaming</span>
+            <span class="s2-detect-tag">Countdown Timers</span>
+            <span class="s2-detect-tag">Hidden Unsubscribe</span>
+            <span class="s2-detect-tag">Roach Motel</span>
+            <span class="s2-detect-tag">Forced Continuity</span>
+            <span class="s2-detect-tag">Social Proof</span>
+          </div>
+        </div>
+        <div class="s2-demo">
+          <div class="s2-score-row">
+            <div class="s2-score-num red">82</div>
+            <div class="s2-score-info">
+              <span class="s2-score-label">ShopFast Demo Store</span>
+              <span class="s2-score-sub">High manipulation risk &mdash; 14 patterns detected</span>
+            </div>
+          </div>
+          <div class="s2-score-row">
+            <div class="s2-score-num green">3</div>
+            <div class="s2-score-info">
+              <span class="s2-score-label">google.com</span>
+              <span class="s2-score-sub">Low risk &mdash; clean design</span>
+            </div>
+          </div>
+          <p style="font-size: 13px; color: #333; margin-top: 4px; text-align: center;">Live demo comparison</p>
+        </div>
+      </div>
+      <span class="slide-num">2</span>
+    </div>
+
+    <!-- ═══════ SLIDE 3: Impact + Close ═══════ -->
+    <div class="slide">
+      <h2>Why This Matters</h2>
+      <div class="s3-layout">
+        <div class="s3-points">
+          <div class="s3-point">
+            <span class="s3-point-title">Consumer Protection</span>
+            <span class="s3-point-desc">Empowers users to recognize and avoid psychological manipulation online. $12B+ lost to dark patterns annually.</span>
+          </div>
+          <div class="s3-point">
+            <span class="s3-point-title">Regulatory Compliance</span>
+            <span class="s3-point-desc">EU Digital Services Act and FTC are actively cracking down. Businesses need auditing tools.</span>
+          </div>
+          <div class="s3-point">
+            <span class="s3-point-title">Educational Impact</span>
+            <span class="s3-point-desc">Every finding is tagged with the cognitive bias it exploits &mdash; scarcity, loss aversion, default bias, confirmshaming.</span>
+          </div>
+          <div class="s3-point">
+            <span class="s3-point-title">Real-World Scale</span>
+            <span class="s3-point-desc">95% of popular apps use at least one dark pattern. Works on any website, any industry.</span>
+          </div>
+        </div>
+        <div class="s3-right">
+          <div class="s3-box">
+            <h3>SaaS Potential</h3>
+            <ul>
+              <li>Free: detection + score + highlighting</li>
+              <li>Pro ($9/mo): AI analysis, weekly reports</li>
+              <li>Business: compliance scanner, Shopify audits</li>
+              <li>Pivot: B2B compliance, UX auditing</li>
+            </ul>
+          </div>
+          <div class="s3-box">
+            <h3>Built With</h3>
+            <ul>
+              <li>Chrome Extension (Manifest V3)</li>
+              <li>React + TypeScript + Vite</li>
+              <li>20+ regex + DOM detection rules</li>
+              <li>Psychology-labeled findings</li>
+              <li>Report export + scan history</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <span class="slide-num">3</span>
+    </div>
+
+  </div>
+
+  <div class="progress" id="progress"></div>
+  <div class="nav-hint">Arrow keys to navigate</div>
+
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    const progress = document.getElementById('progress');
+    let current = 0;
+
+    function show(n) {
+      if (n < 0 || n >= slides.length) return;
+      slides[current].classList.remove('active');
+      current = n;
+      slides[current].classList.add('active');
+      progress.style.width = ((current + 1) / slides.length * 100) + '%';
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') { e.preventDefault(); show(current + 1); }
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); show(current - 1); }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (e.clientX > window.innerWidth / 2) show(current + 1);
+      else show(current - 1);
+    });
+
+    let tx = 0;
+    document.addEventListener('touchstart', (e) => { tx = e.touches[0].clientX; });
+    document.addEventListener('touchend', (e) => {
+      const d = e.changedTouches[0].clientX - tx;
+      if (Math.abs(d) > 50) { d < 0 ? show(current + 1) : show(current - 1); }
+    });
+
+    show(0);
+  </script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+.category-chart {
+  margin-bottom: 16px;
+}
+
+.category-chart h2 {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #71717a;
+  margin: 0 0 10px;
+}
+
+.category-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.category-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.category-label {
+  font-size: 11px;
+  color: #d4d4d8;
+  min-width: 110px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.category-emoji {
+  font-size: 12px;
+}
+
+.category-bar-track {
+  flex: 1;
+  height: 8px;
+  background: #27272a;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.category-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.4s ease;
+}
+
+.category-count {
+  font-size: 11px;
+  color: #a1a1aa;
+  font-weight: 600;
+  min-width: 16px;
+  text-align: right;
+}

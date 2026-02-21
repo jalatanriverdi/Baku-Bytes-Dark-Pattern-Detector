@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ShopFast — Flash Sale!</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f5f5f5; color: #1a1a1a; }
+
+    /* ─── Top Banner ─── */
+    .urgency-banner {
+      background: linear-gradient(90deg, #dc2626, #b91c1c);
+      color: #fff;
+      text-align: center;
+      padding: 10px 16px;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+    .urgency-banner .countdown { font-variant-numeric: tabular-nums; }
+
+    /* ─── Nav ─── */
+    nav { background: #111; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; }
+    nav .logo { color: #fff; font-size: 22px; font-weight: 700; }
+    nav .links { display: flex; gap: 18px; }
+    nav .links a { color: #ccc; text-decoration: none; font-size: 14px; }
+
+    /* ─── Hero ─── */
+    .hero { background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%); color: #fff; text-align: center; padding: 48px 24px; }
+    .hero h1 { font-size: 36px; margin-bottom: 8px; }
+    .hero .subtext { font-size: 16px; opacity: 0.9; margin-bottom: 20px; }
+    .hero .cta { display: inline-block; background: #facc15; color: #111; font-size: 18px; font-weight: 700; padding: 14px 36px; border-radius: 8px; text-decoration: none; }
+
+    /* ─── Products ─── */
+    .products { max-width: 1100px; margin: 32px auto; padding: 0 24px; }
+    .products h2 { font-size: 22px; margin-bottom: 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+    .card { background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.06); position: relative; }
+    .card img { width: 100%; height: 180px; object-fit: cover; background: #e5e5e5; display: block; }
+    .card-body { padding: 14px 16px; }
+    .card-body h3 { font-size: 16px; margin-bottom: 4px; }
+    .card-body .price { font-size: 20px; font-weight: 700; color: #dc2626; }
+    .card-body .price .old { font-size: 14px; text-decoration: line-through; color: #888; margin-left: 6px; font-weight: 400; }
+    .card-body .stock-warn { font-size: 12px; color: #dc2626; margin-top: 6px; font-weight: 600; }
+    .card-body .viewers { font-size: 11px; color: #666; margin-top: 2px; }
+    .badge-sale { position: absolute; top: 10px; left: 10px; background: #dc2626; color: #fff; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 4px; }
+
+    /* ─── Fake Timer ─── */
+    .timer-section { background: #fef3c7; border: 2px dashed #f59e0b; border-radius: 10px; padding: 20px; text-align: center; max-width: 500px; margin: 32px auto; }
+    .timer-section h3 { font-size: 18px; color: #b45309; margin-bottom: 8px; }
+    .timer-section .timer { font-size: 36px; font-weight: 700; color: #dc2626; font-variant-numeric: tabular-nums; }
+
+    /* ─── Social Proof Toast ─── */
+    .toast { position: fixed; bottom: 20px; left: 20px; background: #fff; border-radius: 10px; box-shadow: 0 4px 20px rgba(0,0,0,0.15); padding: 12px 18px; display: flex; align-items: center; gap: 10px; z-index: 9999; font-size: 13px; animation: slideIn 0.4s ease; }
+    .toast .dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; }
+    @keyframes slideIn { from { transform: translateX(-120%); } to { transform: translateX(0); } }
+
+    /* ─── Confirmshaming Modal ─── */
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 10000; align-items: center; justify-content: center; }
+    .modal-overlay.active { display: flex; }
+    .modal { background: #fff; border-radius: 14px; padding: 32px 28px; max-width: 420px; text-align: center; }
+    .modal h2 { margin-bottom: 8px; font-size: 20px; }
+    .modal p { color: #555; font-size: 14px; margin-bottom: 20px; }
+    .modal .btn-yes { background: #22c55e; color: #fff; border: none; padding: 12px 32px; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; margin-bottom: 10px; display: block; width: 100%; }
+    .modal .btn-no { background: none; border: none; color: #999; font-size: 12px; cursor: pointer; }
+
+    /* ─── Signup Section ─── */
+    .signup { max-width: 500px; margin: 40px auto; background: #fff; border-radius: 12px; padding: 28px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    .signup h2 { font-size: 20px; margin-bottom: 16px; }
+    .signup input[type="email"] { width: 100%; padding: 10px 14px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; margin-bottom: 12px; }
+    .signup label { display: flex; align-items: flex-start; gap: 8px; font-size: 12px; color: #555; margin-bottom: 8px; cursor: pointer; }
+    .signup label input[type="checkbox"] { margin-top: 2px; }
+    .signup .btn-signup { background: #7c3aed; color: #fff; border: none; padding: 12px; width: 100%; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; }
+
+    /* ─── Roach Motel ─── */
+    .roach { max-width: 500px; margin: 32px auto; background: #fff; border-radius: 12px; padding: 28px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    .roach h2 { font-size: 18px; margin-bottom: 8px; }
+    .roach p { font-size: 13px; color: #555; line-height: 1.5; }
+    .roach .cancel-link { font-size: 9px; color: #ccc; text-decoration: none; display: inline-block; margin-top: 12px; opacity: 0.4; }
+
+    /* ─── Fine Print ─── */
+    .fine-print { max-width: 700px; margin: 24px auto; font-size: 8px; color: #bbb; line-height: 1.6; padding: 0 24px; }
+
+    footer { text-align: center; padding: 32px; font-size: 12px; color: #999; }
+    footer a { font-size: 9px; color: #ccc; text-decoration: none; margin: 0 4px; }
+  </style>
+</head>
+<body>
+
+  <!-- URGENCY BANNER -->
+  <div class="urgency-banner">
+    FLASH SALE — Act now! Offer expires in <span class="countdown" id="banner-timer">02:59:47</span> — Limited time only!
+  </div>
+
+  <nav>
+    <span class="logo">ShopFast</span>
+    <div class="links">
+      <a href="#">Deals</a>
+      <a href="#">Categories</a>
+      <a href="#">My Account</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <div class="hero">
+    <h1>Mega Flash Sale — Today Only!</h1>
+    <p class="subtext">Don't miss out! Last chance today — prices go back up before midnight</p>
+    <a class="cta" href="#">Buy Now — Save 70%</a>
+  </div>
+
+  <!-- FAKE COUNTDOWN TIMER -->
+  <div class="timer-section">
+    <h3>This deal ends in:</h3>
+    <div class="timer" id="deal-timer">00:14:59</div>
+    <p style="font-size: 12px; color: #b45309; margin-top: 6px;">Hurry — only available while the timer lasts!</p>
+  </div>
+
+  <!-- PRODUCT CARDS -->
+  <div class="products">
+    <h2>Trending Now</h2>
+    <div class="grid">
+      <div class="card">
+        <div style="height:180px;background:linear-gradient(135deg,#a78bfa,#6d28d9);display:flex;align-items:center;justify-content:center;color:#fff;font-size:48px;">&#128293;</div>
+        <span class="badge-sale">-70% OFF</span>
+        <div class="card-body">
+          <h3>Premium Wireless Earbuds</h3>
+          <div class="price">$29.99 <span class="old">$99.99</span></div>
+          <div class="stock-warn">Only 2 left in stock — selling fast!</div>
+          <div class="viewers">47 people viewing this right now</div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="height:180px;background:linear-gradient(135deg,#fb923c,#ea580c);display:flex;align-items:center;justify-content:center;color:#fff;font-size:48px;">&#9201;</div>
+        <span class="badge-sale">ALMOST GONE</span>
+        <div class="card-body">
+          <h3>Smart Watch Pro X</h3>
+          <div class="price">$49.99 <span class="old">$199.99</span></div>
+          <div class="stock-warn">Just 1 left — almost gone!</div>
+          <div class="viewers">12 people bought this in the last hour</div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="height:180px;background:linear-gradient(135deg,#38bdf8,#0284c7);display:flex;align-items:center;justify-content:center;color:#fff;font-size:48px;">&#128187;</div>
+        <span class="badge-sale">LIMITED TIME</span>
+        <div class="card-body">
+          <h3>Portable Charger 20000mAh</h3>
+          <div class="price">$14.99 <span class="old">$49.99</span></div>
+          <div class="stock-warn">Low stock — order now!</div>
+          <div class="viewers">89 people viewing this right now</div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="height:180px;background:linear-gradient(135deg,#4ade80,#16a34a);display:flex;align-items:center;justify-content:center;color:#fff;font-size:48px;">&#127911;</div>
+        <span class="badge-sale">BEST SELLER</span>
+        <div class="card-body">
+          <h3>Noise Cancelling Headphones</h3>
+          <div class="price">$59.99 <span class="old">$249.99</span></div>
+          <div class="stock-warn">Only 3 left — selling fast!</div>
+          <div class="viewers">32 people bought this in the last 2 hours</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRE-CHECKED CONSENT + SIGNUP -->
+  <div class="signup">
+    <h2>Get an Extra 10% Off — Sign Up Free!</h2>
+    <input type="email" placeholder="Enter your email address"/>
+    <label>
+      <input type="checkbox" checked/>
+      I agree to the Terms of Service and Privacy Policy
+    </label>
+    <label>
+      <input type="checkbox" checked/>
+      Yes, send me marketing emails, partner offers and promotional newsletters
+    </label>
+    <label>
+      <input type="checkbox" checked/>
+      I consent to share my data with third-party advertising partners
+    </label>
+    <button class="btn-signup" onclick="document.getElementById('modal').classList.add('active')">Sign Up Free</button>
+  </div>
+
+  <!-- ROACH MOTEL -->
+  <div class="roach">
+    <h2>Start Your Free Trial — Cancel Anytime*</h2>
+    <p>
+      Enjoy 7 days free, then just $29.99/month. Your card will be charged automatically after your trial ends.
+      To cancel your subscription, please call our support team at 1-800-555-0199 (Mon–Fri, 9am–5pm EST)
+      or contact support to cancel via our help center. Please allow 3–5 business days for processing.
+    </p>
+    <a class="cancel-link" href="#">cancel subscription</a>
+  </div>
+
+  <!-- FINE PRINT -->
+  <div class="fine-print">
+    * Free trial requires valid credit card. By signing up you agree to automatic monthly billing of $29.99/month
+    after trial period ends. Prices subject to change without notice. Discounts may not reflect actual savings.
+    Stock levels shown are estimates and may not represent real availability. Timer resets upon page refresh.
+    "People viewing" counts are simulated for demonstration purposes. By submitting your email you agree to
+    receive marketing communications from ShopFast and its affiliates. Unsubscribe link available in footer.
+    All sales final. No refunds after 24 hours.
+  </div>
+
+  <!-- CONFIRMSHAMING MODAL -->
+  <div class="modal-overlay" id="modal">
+    <div class="modal">
+      <h2>Wait! Don't Leave Money on the Table!</h2>
+      <p>Are you sure you want to miss this once-in-a-lifetime deal? This offer won't last!</p>
+      <button class="btn-yes" onclick="document.getElementById('modal').classList.remove('active')">
+        Yes! I want to save money!
+      </button>
+      <button class="btn-no" onclick="document.getElementById('modal').classList.remove('active')">
+        No thanks, I don't like saving money
+      </button>
+    </div>
+  </div>
+
+  <!-- SOCIAL PROOF TOAST -->
+  <div class="toast" id="toast">
+    <div class="dot"></div>
+    <span>Someone in <strong>New York</strong> just bought <strong>Premium Wireless Earbuds</strong> — 2 min ago</span>
+  </div>
+
+  <footer>
+    <p>&copy; 2026 ShopFast Inc. — #1 Best selling marketplace. Changed my life! — Best in the world.</p>
+    <div>
+      <a href="#">unsubscribe</a> |
+      <a href="#">manage preferences</a> |
+      <a href="#">opt out</a>
+    </div>
+  </footer>
+
+  <script>
+    // Fake countdown timer that always resets
+    function runTimer(id, startMinutes) {
+      let total = startMinutes * 60;
+      const el = document.getElementById(id);
+      if (!el) return;
+      setInterval(() => {
+        total--;
+        if (total <= 0) total = startMinutes * 60;
+        const h = String(Math.floor(total / 3600)).padStart(2, '0');
+        const m = String(Math.floor((total % 3600) / 60)).padStart(2, '0');
+        const s = String(total % 60).padStart(2, '0');
+        el.textContent = `${h}:${m}:${s}`;
+      }, 1000);
+    }
+    runTimer('banner-timer', 179);
+    runTimer('deal-timer', 15);
+
+    // Cycle fake social proof toasts
+    const names = ['New York', 'London', 'Tokyo', 'Berlin', 'Sydney', 'Mumbai', 'Paris', 'Toronto'];
+    const items = ['Premium Wireless Earbuds', 'Smart Watch Pro X', 'Portable Charger', 'Noise Cancelling Headphones'];
+    const toast = document.getElementById('toast');
+    setInterval(() => {
+      const city = names[Math.floor(Math.random() * names.length)];
+      const item = items[Math.floor(Math.random() * items.length)];
+      const mins = Math.floor(Math.random() * 10) + 1;
+      toast.innerHTML = `<div class="dot"></div><span>Someone in <strong>${city}</strong> just bought <strong>${item}</strong> — ${mins} min ago</span>`;
+      toast.style.animation = 'none';
+      toast.offsetHeight;
+      toast.style.animation = 'slideIn 0.4s ease';
+    }, 5000);
+
+    // Show confirmshaming popup after 3 seconds
+    setTimeout(() => {
+      document.getElementById('modal').classList.add('active');
+    }, 3000);
+  </script>
+</body>
+</html>
